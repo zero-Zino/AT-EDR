@@ -1,0 +1,67 @@
+# ---- Visual Studio and build output ----
+.vs/
+.vscode/
+*.user
+*.suo
+*.aps
+*.opendb
+*.VC.db
+*.pdb
+*.ilk
+*.obj
+*.log
+*.tlog
+*.binlog
+[Bb]in/
+[Oo]bj/
+Debug/
+Release/
+x64/
+publish/
+Src/Backend_CPP/Backend_Core/build/
+
+# ---- Libraries that the build downloads ----
+vcpkg_installed/
+**/packages/*
+*.nupkg
+# Exception: the build uses this copy of ONNX Runtime.
+!**/packages/Microsoft.ML.OnnxRuntime.1.24.4/
+# Only its Windows files are needed.
+**/packages/*/runtimes/*
+!**/packages/*/runtimes/win-*/
+
+# ---- Exceptions: detection content lives in the output folders ----
+!Src/MySecurityAssistant_Global/x64/
+Src/MySecurityAssistant_Global/x64/*
+!Src/MySecurityAssistant_Global/x64/Debug/
+Src/MySecurityAssistant_Global/x64/Debug/*
+!Src/MySecurityAssistant_Global/x64/Debug/Config/
+!Src/MySecurityAssistant_Global/x64/Debug/scenario*.json
+!Src/MySecurityAssistant_Global/x64/Release/
+Src/MySecurityAssistant_Global/x64/Release/*
+!Src/MySecurityAssistant_Global/x64/Release/Config/
+!Src/MySecurityAssistant_Global/x64/Release/scenario*.json
+!Src/MySecurityAssistant_Global/x64/Release/apt_detector.onnx
+
+# ---- Settings of one PC, secrets and signing keys ----
+LocalPaths.user.props
+.env
+*.pfx
+*.p12
+*.pem
+*.key
+
+# ---- What the EDR records, and private backups ----
+*.evtx
+# Large datasets used to train and replay attacks
+training*.csv
+*.etl
+*.bundle
+*.bak
+
+# ---- Local working notes ----
+SPRINT-CHANGES.txt
+
+# ---- Windows ----
+Thumbs.db
+Desktop.ini

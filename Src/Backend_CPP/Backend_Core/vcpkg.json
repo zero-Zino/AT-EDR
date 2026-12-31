@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "backend-core",
+  "version-string": "0.1.0",
+  "description": "AT EDR backend (Backend_Core) third-party dependencies",
+  "dependencies": [
+    "krabsetw",
+    "nlohmann-json",
+    "zlib"
+  ],
+  "builtin-baseline": "8e3f3fc6a0705eb7777a9cad1260ca1daf317370"
+}

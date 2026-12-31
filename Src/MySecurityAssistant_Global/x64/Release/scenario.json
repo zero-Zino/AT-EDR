@@ -1,0 +1,777 @@
+{
+  "scenario": [
+    {
+      "name": "PowerShell Encoded Command",
+      "description": "Encoded PowerShell execution detected",
+      "severity": "HIGH",
+      "base_score": 0.8,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1059.001",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["powershell.exe", "pwsh.exe"],
+          "command_line_contains": ["-enc", "-encodedcommand", "-ec", "-en"]
+        }
+      ]
+    },
+    {
+      "name": "Office Spawned LOLBin",
+      "description": "Office application spawned a suspicious scriptable LOLBin",
+      "severity": "HIGH",
+      "base_score": 0.86,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1204.002",
+      "time_window_ms": 30000,
+      "cross_process": true,
+      "sequence": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe"],
+          "role": "parent"
+        },
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["powershell.exe", "cmd.exe", "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe", "regsvr32.exe"],
+          "causal_link": "CREATES_PROCESS",
+          "role": "child"
+        }
+      ]
+    },
+    {
+      "name": "WMI Spawned Suspicious Child",
+      "description": "WMI launched a suspicious child process",
+      "severity": "HIGH",
+      "base_score": 0.82,
+      "mitre_tactic": "TA0008",
+      "mitre_technique": "T1047",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "parent_names": ["wmiprvse.exe", "wmic.exe"],
+          "process_names": ["powershell.exe", "cmd.exe", "wscript.exe", "cscript.exe", "rundll32.exe", "regsvr32.exe", "mshta.exe"]
+        }
+      ]
+    },
+    {
+      "name": "Mshta Remote Execution",
+      "description": "mshta used to retrieve or execute remote content",
+      "severity": "HIGH",
+      "base_score": 0.84,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1218.005",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["mshta.exe"],
+          "command_line_contains": ["http://", "https://", ".hta", "vbscript:"]
+        }
+      ]
+    },
+    {
+      "name": "Regsvr32 Scriptlet Download",
+      "description": "regsvr32 scriptlet download or remote execution detected",
+      "severity": "HIGH",
+      "base_score": 0.86,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1218.010",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["regsvr32.exe"],
+          "command_line_contains": ["/i:", "scrobj.dll"],
+          "match_all": true
+        }
+      ]
+    },
+    {
+      "name": "Rundll32 Suspicious Arguments",
+      "description": "rundll32 launched with suspicious remote or script-like arguments",
+      "severity": "HIGH",
+      "base_score": 0.80,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1218.011",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["rundll32.exe"],
+          "command_line_contains": ["javascript:", "http://", "https://", ".dll,"]
+        }
+      ]
+    },
+    {
+      "name": "Scheduled Task Creation via Scripting/LOLBins",
+      "description": "schtasks used to create persistence by a suspicious parent",
+      "severity": "HIGH",
+      "base_score": 0.85,
+      "mitre_tactic": "TA0003",
+      "mitre_technique": "T1053.005",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["schtasks.exe"],
+          "command_line_contains": ["/create"],
+          "parent_names": ["cmd.exe", "powershell.exe", "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe"]
+        }
+      ]
+    },
+    {
+      "name": "Service Creation via sc by Suspicious Parent",
+      "description": "Service creation or configuration change detected via sc.exe initiated by script",
+      "severity": "HIGH",
+      "base_score": 0.85,
+      "mitre_tactic": "TA0003",
+      "mitre_technique": "T1543.003",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["sc.exe"],
+          "command_line_contains": [" create ", " config "],
+          "parent_names": ["cmd.exe", "powershell.exe", "wscript.exe", "cscript.exe"]
+        }
+      ]
+    },
+    {
+      "name": "Registry Run Key Persistence via LOLBin",
+      "description": "Run key persistence value set in registry by suspicious process",
+      "severity": "HIGH",
+      "base_score": 0.85,
+      "mitre_tactic": "TA0003",
+      "mitre_technique": "T1547.001",
+      "conditions": [
+        {
+          "type": "REGISTRY_SET_VALUE",
+          "object_contains": ["\\run", "\\runonce", "\\currentversion\\run", "\\currentversion\\runonce"],
+          "process_names": ["cmd.exe", "powershell.exe", "wscript.exe", "cscript.exe", "reg.exe", "mshta.exe"]
+        }
+      ]
+    },
+    {
+      "name": "Registry Service Modification via Script",
+      "description": "Service-related registry key created or modified by a script or shell",
+      "severity": "MEDIUM",
+      "base_score": 0.65,
+      "mitre_tactic": "TA0003",
+      "mitre_technique": "T1543.003",
+      "conditions": [
+        {
+          "type": "REGISTRY_SET_VALUE",
+          "object_contains": ["\\services\\"],
+          "process_names": ["cmd.exe", "powershell.exe", "wscript.exe", "cscript.exe", "reg.exe"]
+        }
+      ]
+    },
+    {
+      "name": "PowerShell Persistence Sequence",
+      "description": "PowerShell encoded execution followed by script drop and registry persistence",
+      "severity": "CRITICAL",
+      "base_score": 0.93,
+      "mitre_tactic": "TA0003",
+      "mitre_technique": "T1547.001",
+      "time_window_ms": 120000,
+      "sequence": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["powershell.exe", "pwsh.exe"],
+          "command_line_contains": ["-enc", "-encodedcommand", "-ec", "-en"]
+        },
+        {
+          "type": "FILE_WRITE",
+          "object_ends_with": [".ps1", ".vbs", ".js", ".bat", ".cmd"]
+        },
+        {
+          "type": "REGISTRY_SET_VALUE",
+          "object_contains": ["\\run", "\\runonce", "\\startup"]
+        }
+      ]
+    },
+    {
+      "name": "Sensitive File Read",
+      "description": "Sensitive credential-related file was read",
+      "severity": "HIGH",
+      "base_score": 0.84,
+      "mitre_tactic": "TA0006",
+      "mitre_technique": "T1003",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "FILE_READ",
+          "object_contains": ["\\config\\sam", "\\config\\security", "ntds.dit", "lsass"]
+        }
+      ]
+    },
+    {
+      "name": "LSASS Process Access",
+      "description": "Sensitive process access to lsass detected by unsigned executable",
+      "severity": "MEDIUM",
+      "base_score": 0.5,
+      "mitre_tactic": "TA0006",
+      "mitre_technique": "T1003.001",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_ACCESS",
+          "target_process_names": ["lsass.exe"],
+          "signature_state": "unsigned",
+          "max_process_age_ms": 60000
+        }
+      ]
+    },
+    {
+      "name": "High Access LSASS Handle",
+      "description": "High privilege handle access to lsass detected",
+      "severity": "CRITICAL",
+      "base_score": 0.98,
+      "mitre_tactic": "TA0006",
+      "mitre_technique": "T1003.001",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_ACCESS",
+          "target_process_names": ["lsass.exe"],
+          "signature_state": "unsigned",
+          "attributes": {
+            "granted_access": "0x1f*"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Winlogon Process Access",
+      "description": "Sensitive access to winlogon by unsigned process",
+      "severity": "MEDIUM",
+      "base_score": 0.45,
+      "mitre_tactic": "TA0005",
+      "mitre_technique": "T1055",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_ACCESS",
+          "target_process_names": ["winlogon.exe"],
+          "signature_state": "unsigned"
+        }
+      ]
+    },
+    {
+      "name": "Executable Dropped by Script/Office",
+      "description": "Executable or script file created by a suspicious parent process",
+      "severity": "HIGH",
+      "base_score": 0.85,
+      "mitre_tactic": "TA0005",
+      "mitre_technique": "T1105",
+      "conditions": [
+        {
+          "type": "FILE_CREATE",
+          "object_ends_with": [".exe", ".dll", ".ps1", ".vbs", ".bat", ".cmd", ".js"],
+          "process_names": ["winword.exe", "excel.exe", "powerpnt.exe", "powershell.exe", "cmd.exe", "wscript.exe", "cscript.exe", "mshta.exe"],
+          "object_contains": ["\\Downloads\\", "\\Temp\\", "\\Desktop\\", "\\AppData\\"]
+        }
+      ]
+    },
+    {
+      "name": "Mass File Encryption Behavior",
+      "description": "Process created many ransomware-like file extensions",
+      "severity": "CRITICAL",
+      "base_score": 0.99,
+      "mitre_tactic": "TA0040",
+      "mitre_technique": "T1486",
+      "time_window_ms": 60000,
+      "aggregation": {
+        "type": "FILE_WRITE",
+        "distinct_count": 10,
+        "group_by": "path",
+        "object_ends_with": [".encrypted", ".crypted", ".locked", ".ransom", ".enc", ".crypt"]
+      }
+    },
+    {
+      "name": "Mass File Deletion",
+      "description": "Process deleted many distinct files in a short interval",
+      "severity": "CRITICAL",
+      "base_score": 0.92,
+      "mitre_tactic": "TA0040",
+      "mitre_technique": "T1485",
+      "time_window_ms": 30000,
+      "aggregation": {
+        "type": "FILE_DELETE",
+        "distinct_count": 20,
+        "group_by": "path"
+      }
+    },
+    {
+      "name": "Network Scanning",
+      "description": "Process connected to many distinct destinations",
+      "severity": "MEDIUM",
+      "base_score": 0.72,
+      "mitre_tactic": "TA0043",
+      "mitre_technique": "T1046",
+      "time_window_ms": 10000,
+      "aggregation": {
+        "type": "NETWORK_CONNECT",
+        "distinct_count": 30,
+        "group_by": "dst_ip:dst_port"
+      }
+    },
+    {
+      "name": "Aggressive Network Scan",
+      "description": "High volume network scanning behavior",
+      "severity": "HIGH",
+      "base_score": 0.88,
+      "mitre_tactic": "TA0043",
+      "mitre_technique": "T1046",
+      "time_window_ms": 5000,
+      "aggregation": {
+        "type": "NETWORK_CONNECT",
+        "distinct_count": 10,
+        "group_by": "dst_ip"
+      }
+    },
+    {
+      "name": "Pass-the-Hash Indicators",
+      "description": "Command line contains pass-the-hash or credential abuse indicators",
+      "severity": "CRITICAL",
+      "base_score": 0.93,
+      "mitre_tactic": "TA0008",
+      "mitre_technique": "T1550.002",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["psexec.exe", "wmic.exe", "schtasks.exe", "mimikatz.exe"],
+          "command_line_contains": ["/user:", "/password:", "sekurlsa", "pth"]
+        }
+      ]
+    },
+    {
+      "name": "APT29_Initial_Access_RTLO_Behavior",
+      "description": "Détection de l'utilisation du caractère RTLO (Right-to-Left Override) dans la ligne de commande",
+      "severity": "CRITICAL",
+      "base_score": 0.95,
+      "mitre_tactic": "TA0001",
+      "mitre_technique": "T1036.002",
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["\u202E", ".scr"]
+        }
+      ]
+    },
+    {
+      "name": "Defense Evasion via Log Deletion",
+      "description": "Suppression de logs de sécurité ou prefetch",
+      "severity": "CRITICAL",
+      "base_score": 0.88,
+      "mitre_tactic": "TA0005",
+      "mitre_technique": "T1070.001",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "FILE_DELETE",
+          "object_contains": ["\\winevt\\logs\\", "\\prefetch\\"],
+          "process_names": ["cmd.exe", "powershell.exe", "wevtutil.exe"]
+        }
+      ]
+    },
+    {
+      "name": "APT29_UAC_Bypass_SDCLT",
+      "description": "Contournement UAC via sdclt.exe et registre",
+      "severity": "CRITICAL",
+      "base_score": 0.98,
+      "mitre_tactic": "TA0004",
+      "mitre_technique": "T1548.002",
+      "time_window_ms": 60000,
+      "cross_process": true,
+      "sequence": [
+        {
+          "type": "REGISTRY_SET_VALUE",
+          "object_contains": ["Classes\\Folder\\shell\\open\\command"]
+        },
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["sdclt.exe"],
+          "max_process_age_ms": 10000
+        }
+      ]
+    },
+    {
+      "name": "APT29_Collection_Staging",
+      "description": "Collecte de données et archivage par processus suspect",
+      "severity": "HIGH",
+      "base_score": 0.85,
+      "mitre_tactic": "TA0009",
+      "mitre_technique": "T1560.001",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["Compress-Archive", ".zip", "Draft", "Office Supplies"]
+        }
+      ]
+    },
+    {
+      "name": "APT29_Credential_Harvesting",
+      "description": "Extraction de certificats PFX et credentials",
+      "severity": "CRITICAL",
+      "base_score": 0.95,
+      "mitre_tactic": "TA0006",
+      "mitre_technique": "T1552",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["Import-PfxCertificate", ".pfx", "accesschk.exe"]
+        }
+      ]
+    },
+    {
+      "name": "APT29_Cleanup_Activity",
+      "description": "Suppression des traces via sdelete ou Remove-Item sur fichiers sensibles",
+      "severity": "HIGH",
+      "base_score": 0.80,
+      "mitre_tactic": "TA0005",
+      "mitre_technique": "T1070",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["sdelete", "Remove-Item", ".pfx", ".zip", ".scr"]
+        }
+      ]
+    },
+    {
+      "name": "UAC Bypass via sdclt.exe (Elevated)",
+      "description": "UAC bypass with privilege elevation",
+      "severity": "CRITICAL",
+      "base_score": 0.99,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["sdclt.exe"],
+          "is_elevated": true,
+          "parent_is_elevated": false
+        }
+      ]
+    },
+    {
+      "name": "Browser Connection to Suspicious Port",
+      "description": "Web browser connecting to non-standard ports",
+      "severity": "MEDIUM",
+      "base_score": 0.75,
+      "mitre_tactic": "TA0011",
+      "mitre_technique": "T1071",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "NETWORK_CONNECT",
+          "process_names": ["chrome.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe"],
+          "dest_port": [4443, 8443, 1337, 31337, 8888]
+        }
+      ]
+    },
+    {
+      "name": "Browser Elevated (UAC Bypass)",
+      "description": "Web browser running with admin privileges from non-elevated parent",
+      "severity": "CRITICAL",
+      "base_score": 0.95,
+      "mitre_tactic": "TA0004",
+      "mitre_technique": "T1548.002",
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["chrome.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe"],
+          "is_elevated": true,
+          "parent_is_elevated": false
+        }
+      ]
+    },
+    {
+      "name": "Browser Spawned by Suspicious Shell",
+      "description": "Web browser launched by PowerShell, CMD, or script engine",
+      "severity": "HIGH",
+      "base_score": 0.85,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1059.001",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["chrome.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe", "iexplore.exe"],
+          "parent_names": ["powershell.exe", "cmd.exe", "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe"]
+        }
+      ]
+    },
+    {
+      "name": "Browser Headless or Debug Mode",
+      "description": "Web browser launched with headless mode or remote debugging (often used by malware)",
+      "severity": "HIGH",
+      "base_score": 0.88,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1189",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["chrome.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe"],
+          "command_line_contains": ["--headless", "--remote-debugging-port", "--no-sandbox", "-headless"]
+        }
+      ]
+    },
+    {
+      "name": "Browser Downloading Suspicious Extension",
+      "description": "Web browser downloading potentially dangerous script/container",
+      "severity": "HIGH",
+      "base_score": 0.80,
+      "mitre_tactic": "TA0011",
+      "mitre_technique": "T1105",
+      "time_window_ms": 60000,
+      "sequence": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["chrome.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe"]
+        },
+        {
+          "type": "FILE_WRITE",
+          "object_ends_with": [".scr", ".vbs", ".ps1", ".hta", ".iso", ".img", ".vhd", ".lnk"],
+          "object_contains": ["\\Downloads\\", "\\Temp\\", "\\AppData\\Local\\Temp\\"]
+        }
+      ]
+    },
+    {
+      "name": "OilRig Script Execution",
+      "description": "Execution of enumeration scripts via cscript",
+      "severity": "MEDIUM",
+      "base_score": 0.65,
+      "mitre_tactic": "TA0002",
+      "mitre_technique": "T1059.005",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["cscript.exe", "wscript.exe"],
+          "command_line_contains": [".vbs", "/nologo"]
+        }
+      ]
+    },
+    {
+      "name": "OilRig General Discovery Commands",
+      "description": "Individual discovery commands (often noisy, relies on Burst rule for High severity)",
+      "severity": "LOW",
+      "base_score": 0.35,
+      "mitre_tactic": "TA0007",
+      "mitre_technique": "T1087",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["whoami", "hostname", "ipconfig /all", "net user", "net group", "net localgroup", "netstat -na", "tasklist", "sc query", "systeminfo", "reg query"]
+        }
+      ]
+    },
+    {
+      "name": "OilRig Discovery Burst",
+      "description": "Burst of reconnaissance commands (Host, Network, Users)",
+      "severity": "CRITICAL",
+      "base_score": 0.95,
+      "mitre_tactic": "TA0007",
+      "mitre_technique": "T1087",
+      "time_window_ms": 60000,
+      "aggregation": {
+        "type": "PROCESS_CREATE",
+        "distinct_count": 4,
+         "group_by": "command_line",
+        "command_line_contains": [
+          "whoami", "hostname", "ipconfig", "systeminfo", "net user", "net group", "net localgroup", "netstat", "tasklist", "sc query", "reg query"
+        ]
+      }
+    },
+    {
+      "name": "Plink Download via PowerShell",
+      "description": "Download of plink.exe using PowerShell Invoke-WebRequest",
+      "severity": "CRITICAL",
+      "base_score": 0.94,
+      "mitre_tactic": "TA0011",
+      "mitre_technique": "T1105",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["powershell.exe", "pwsh.exe"],
+          "command_line_contains": ["Invoke-WebRequest", "plink", "-OutFile"]
+        }
+      ]
+    },
+    {
+      "name": "Plink Reverse SSH Tunnel",
+      "description": "plink used for SSH reverse tunneling",
+      "severity": "CRITICAL",
+      "base_score": 0.97,
+      "mitre_tactic": "TA0011",
+      "mitre_technique": "T1572",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["plink.exe"],
+          "command_line_contains": ["-R", "-ssh", "-N"]
+        }
+      ]
+    },
+    {
+      "name": "Credential Manager Dump",
+      "description": "Execution of suspicious payload to dump credentials",
+      "severity": "CRITICAL",
+      "base_score": 0.96,
+      "mitre_tactic": "TA0006",
+      "mitre_technique": "T1555.004",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "object_contains": ["\\Desktop\\", "\\Temp\\"],
+          "command_line_contains": ["vaultcmd", "b.exe", "mimikatz"]
+        }
+      ]
+    },
+    {
+      "name": "Data Exfiltration via Curl",
+      "description": "Exfiltration using curl multipart POST",
+      "severity": "CRITICAL",
+      "base_score": 0.95,
+      "mitre_tactic": "TA0010",
+      "mitre_technique": "T1041",
+      "time_window_ms": 60000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["curl.exe"],
+          "command_line_contains": ["-F", "http://", "/upload"]
+        }
+      ]
+    },
+    {
+      "name": "Hidden File Attribute Evasion",
+      "description": "File hidden using attrib +h by script or shell",
+      "severity": "MEDIUM",
+      "base_score": 0.72,
+      "mitre_tactic": "TA0005",
+      "mitre_technique": "T1564.001",
+      "time_window_ms": 30000,
+      "conditions": [
+        {
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["attrib", "+h", "+s"],
+          "parent_names": ["cmd.exe", "powershell.exe"]
+        }
+      ]
+    },
+      {
+      "name": "Script to Data Staging",
+      "description": "Script execution followed by rapid text file writes in Temp or AppData",
+      "severity": "MEDIUM",
+      "base_score": 0.65,
+      "mitre_tactic": "TA0009",
+      "mitre_technique": "T1074",
+      "time_window_ms": 90000,
+      "sequence": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["cscript.exe", "wscript.exe", "powershell.exe", "cmd.exe"]
+        },
+        {
+          "type": "FILE_WRITE",
+          "object_ends_with": [".txt", ".dat", ".tmp"],
+          "object_contains": ["\\Temp\\", "\\AppData\\", "\\Public\\"]
+        }
+      ]
+    },
+    {
+      "name": "Staging to Exfiltration Sequence",
+      "description": "Staging file creation followed by web exfiltration tool execution",
+      "severity": "CRITICAL",
+      "base_score": 0.98,
+      "mitre_tactic": "TA0010",
+      "mitre_technique": "T1041",
+      "time_window_ms": 120000,
+      "sequence": [
+        {
+          "type": "FILE_WRITE",
+          "object_ends_with": [".txt", ".dat", ".zip"]
+        },
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["curl.exe", "powershell.exe"],
+          "command_line_contains": ["-F", "Invoke-RestMethod", "http"]
+        }
+      ]
+    },
+    {
+ 
+    
+      "name": "OilRig Plink Download Then Tunnel",
+      "description": "PowerShell download of an executable followed by reverse SSH tunnel creation",
+      "severity": "CRITICAL",
+      "base_score": 0.99,
+      "mitre_tactic": "TA0011",
+      "mitre_technique": "T1572",
+      "time_window_ms": 180000,
+      "sequence": [
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["powershell.exe", "pwsh.exe"],
+          "command_line_contains": ["Invoke-WebRequest", "-OutFile"]
+      
+        },
+        {
+          "type": "PROCESS_CREATE",
+          "process_names": ["plink.exe", "putty.exe"], 
+          "command_line_contains": ["-R", "-ssh"]
+        
+        }
+      ]
+    },
+    {
+      "name": "OilRig Behavioral Attack Chain",
+      "description": "Condensed multi-stage behavioral chain: Reconnaissance, Ingress Tunneling, Malicious Execution from Profile, and Exfiltration",
+      "severity": "CRITICAL",
+      "base_score": 0.99,
+      "mitre_tactic": "TA0010",
+      "mitre_technique": "T1041",
+      "time_window_ms": 300000, 
+      "sequence": [
+        {
+          "name": "Step 1: Reconnaissance Burst",
+          "type": "PROCESS_CREATE",
+          "process_names": ["whoami.exe", "hostname.exe", "ipconfig.exe", "net.exe", "net1.exe", "systeminfo.exe", "tasklist.exe", "netstat.exe"],
+          "parent_names": ["cmd.exe", "powershell.exe"]
+         
+        },
+        {
+          "name": "Step 2: Reverse SSH Tunneling",
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["-R", "-ssh"]
+       
+        },
+        {
+          "name": "Step 3: Unsigned Execution from User Profile",
+          "type": "PROCESS_CREATE",
+          "command_line_contains": ["\\Desktop\\", "\\AppData\\", "\\Users\\Public\\", "\\Temp\\"],
+          "signature_state": "unsigned"
+        
+        },
+        {
+          "name": "Step 4: Exfiltration or Evasion",
+          "type": "PROCESS_CREATE",
+          "process_names": ["curl.exe", "powershell.exe", "attrib.exe"],
+          "command_line_contains": ["-F", "http", "attrib +h"]
+        }
+      ]
+    }
+  ]
+}
+  

@@ -1,0 +1,614 @@
+{
+  "rules": [
+    {
+      "id": "R001",
+      "name": "PowerShell Encoded Command",
+      "description": "PowerShell avec commande encodée (signe de malware)",
+      "category": "execution",
+      "family": "powershell",
+      "score": 0.9,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "eq",
+          "value": "powershell.exe"
+        },
+        {
+          "field": "command_line",
+          "op": "contains",
+          "value": "-enc"
+        }
+      ],
+      "tags": ["powershell", "commande_encodee", "suspect"],
+      "enabled": true
+    },
+    {
+      "id": "R002",
+      "name": "CMD lancé par un processus suspect",
+      "description": "cmd.exe exécuté par un navigateur (injection possible)",
+      "category": "execution",
+      "family": "injection_processus",
+      "score": 0.7,
+      "severity": 6,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "eq",
+          "value": "cmd.exe"
+        },
+        {
+          "field": "parent_name",
+          "op": "eq",
+          "value": "chrome.exe"
+        }
+      ],
+      "tags": ["cmd", "navigateur", "injection"],
+      "enabled": true
+    },
+    {
+      "id": "R003",
+      "name": "Connexion réseau vers IP publique",
+      "description": "Trafic vers une IP publique (C2 potentiel)",
+      "category": "reseau",
+      "family": "communication_c2",
+      "score": 0.2,
+      "severity": 2,
+      "conditions": [
+        {
+          "field": "type",
+          "op": "eq",
+          "value": "NetworkConnect"
+        },
+        {
+          "field": "dst_ip_scope",
+          "op": "eq",
+          "value": "public"
+        }
+      ],
+      "tags": ["reseau", "connexion_externe", "c2_potentiel"],
+      "enabled": true
+    },
+    {
+      "id": "R100",
+      "name": "Processus malveillant connu (Mimikatz)",
+      "description": "Détection de Mimikatz",
+      "category": "malware",
+      "family": "vol_identifiants",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "eq",
+          "value": "mimikatz.exe"
+        }
+      ],
+      "tags": ["mimikatz", "vol_identifiants", "malware"],
+      "enabled": true
+    },
+    {
+      "id": "R101",
+      "name": "Processus malveillant connu (Cobalt Strike)",
+      "description": "Détection de Cobalt Strike",
+      "category": "malware",
+      "family": "framework_c2",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "eq",
+          "value": "cobaltstrike.exe"
+        }
+      ],
+      "tags": ["cobaltstrike", "c2", "malware"],
+      "enabled": true
+    },
+    {
+      "id": "R102",
+      "name": "Processus malveillant connu (Ransomware)",
+      "description": "Noms de processus ransomware courants",
+      "category": "malware",
+      "family": "ransomware",
+      "score": 0.85,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+            "value": "(wannacry|badrabbit|notpetya|locky|cryptolocker|cerber|teslacrypt|zepto|jaff|spora|dmde|eris|phobos|medusaLocker|blackbasta|conti|revil|lockbit|hive|blackcat|royal|play|qilin|akira|8base|ransomware|ransom\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["ransomware", "malware", "haute_priorite"],
+      "enabled": true
+    },
+    {
+      "id": "R103",
+      "name": "Processus de hacktool connu",
+      "description": "Outils de pentest/malware courants",
+      "category": "outil_hacking",
+      "family": "pentest",
+      "score": 0.3,
+      "severity": 3,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(procdump|psexec|wce|fgdump|gsecdump|pwdump|samdump|cain|abyss|john|hashcat|hydra|nc|netcat|nmap|sqlmap|nessus|openvas|metasploit|msfconsole|msfvenom|beacon)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["outil_hacking", "pentest", "suspect"],
+      "enabled": true
+    },
+    {
+      "id": "R104",
+      "name": "Processus suspect dans Temp",
+      "description": "Exécution depuis un dossier temporaire (souvent signe de malware)",
+      "category": "execution",
+      "family": "emplacement_suspect",
+      "score": 0.35,
+      "severity": 3,
+      "conditions": [
+        {
+          "field": "image_path",
+          "op": "regex",
+          "value": "\\\\Temp\\\\|\\\\AppData\\\\Local\\\\Temp\\\\",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["dossier_temp", "emplacement_suspect", "comportement_malware"],
+      "enabled": true
+    },
+    {
+      "id": "R105",
+      "name": "Processus avec nom masqué",
+      "description": "Noms de processus qui imitent des fichiers système",
+      "category": "evasion",
+      "family": "usurpation_identite",
+      "score": 0.4,
+      "severity": 4,
+      "conditions": [
+        {
+          "field": "process_basename",
+          "op": "regex",
+          "value": "^(svch0st|scvhost|lsass|winlog0n|expl0rer|rundll32|spoolsv|csrss|smss|wininit|services|lsm|taskhostw|taskeng|dwm|conhost|fontdrvhost|sihost|ctfmon|runtimebroker|backgroundtaskhost|dllhost|wermgr|werfault|tiworker|musnotification|musnotifyicon|startmenuexperiencehost|searchapp|searchprotocolhost|searchfilterhost|shellexperiencehost|systemsettings|settingsynchost|userinit|logonui|lsaiso|securekernel|ntoskrnl|hal|kd|ntkrnlmp|ntkrla57|ntkrnlpa|winload|winresume|bootmgr)\\.exe$",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["usurpation", "evasion", "suspect"],
+      "enabled": true
+    },
+    {
+      "id": "MAL001",
+      "name": "Malware: Emotet",
+      "description": "Détection du malware Emotet (banking trojan)",
+      "category": "malware",
+      "family": "emotet",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(emotet|emotet\\.exe|\\d{3,5}\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "trojan", "banking", "emotet"],
+      "enabled": true
+    },
+    {
+      "id": "MAL002",
+      "name": "Malware: TrickBot",
+      "description": "Détection de TrickBot",
+      "category": "malware",
+      "family": "trickbot",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(trickbot|trickbot\\.exe|ModuleLoader|injectDll)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "trojan", "banking", "trickbot"],
+      "enabled": true
+    },
+    {
+      "id": "MAL003",
+      "name": "Malware: QakBot/QBot",
+      "description": "Détection de QakBot",
+      "category": "malware",
+      "family": "qakbot",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(qakbot|qbot|qbot\\.exe|qakbot\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "trojan", "banking", "qakbot"],
+      "enabled": true
+    },
+    {
+      "id": "MAL004",
+      "name": "Malware: Agent Tesla",
+      "description": "Détection du RAT Agent Tesla",
+      "category": "malware",
+      "family": "agent_tesla",
+      "score": 1.0,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(agenttesla|agent tesla|tesla\\.exe|agent\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "rat", "keylogger", "agent_tesla"],
+      "enabled": true
+    },
+    {
+      "id": "MAL005",
+      "name": "Malware: LokiBot",
+      "description": "Détection de LokiBot (info-stealer)",
+      "category": "malware",
+      "family": "lokibot",
+      "score": 0.95,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(lokibot|loki\\.exe|lokibot\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "stealer", "info-stealer", "lokibot"],
+      "enabled": true
+    },
+    {
+      "id": "MAL006",
+      "name": "Malware: FormBook",
+      "description": "Détection de FormBook (form grabber)",
+      "category": "malware",
+      "family": "formbook",
+      "score": 0.95,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(formbook|form\\.exe|formbook\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "stealer", "formgrabber", "formbook"],
+      "enabled": true
+    },
+    {
+      "id": "MAL007",
+      "name": "Malware: RedLine Stealer",
+      "description": "Détection de RedLine Stealer",
+      "category": "malware",
+      "family": "redline",
+      "score": 0.95,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(redline|redline\\.exe|redlinestealer\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "stealer", "info-stealer", "redline"],
+      "enabled": true
+    },
+    {
+      "id": "MAL008",
+      "name": "Malware: Raccoon Stealer",
+      "description": "Détection de Raccoon Stealer",
+      "category": "malware",
+      "family": "raccoon",
+      "score": 0.95,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(raccoon|racoon|raccoonstealer|racoon\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "stealer", "info-stealer", "raccoon"],
+      "enabled": true
+    },
+    {
+      "id": "MAL009",
+      "name": "Malware: Vidar Stealer",
+      "description": "Détection de Vidar Stealer",
+      "category": "malware",
+      "family": "vidar",
+      "score": 0.95,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(vidar|vidar\\.exe|vidarstealer\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "stealer", "info-stealer", "vidar"],
+      "enabled": true
+    },
+    {
+      "id": "MAL010",
+      "name": "Malware: NanoCore RAT",
+      "description": "Détection de NanoCore RAT",
+      "category": "malware",
+      "family": "nanocore",
+      "score": 0.9,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(nanocore|nanocore\\.exe|NanoCoreRAT)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "rat", "remote_access", "nanocore"],
+      "enabled": true
+    },
+    {
+      "id": "MAL011",
+      "name": "Malware: AsyncRAT",
+      "description": "Détection de AsyncRAT",
+      "category": "malware",
+      "family": "asyncrat",
+      "score": 0.9,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(asyncrat|AsyncRAT\\.exe|asyncclient\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "rat", "remote_access", "asyncrat"],
+      "enabled": true
+    },
+    {
+      "id": "MAL012",
+      "name": "Malware: njRAT",
+      "description": "Détection de njRAT (Bladabindi)",
+      "category": "malware",
+      "family": "njrat",
+      "score": 0.9,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(njrat|njRAT\\.exe|bladabindi)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "rat", "remote_access", "njrat"],
+      "enabled": true
+    },
+    {
+      "id": "MAL013",
+      "name": "Malware: DarkComet RAT",
+      "description": "Détection de DarkComet RAT",
+      "category": "malware",
+      "family": "darkcomet",
+      "score": 0.9,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(darkcomet|DarkComet\\.exe|dc\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "rat", "remote_access", "darkcomet"],
+      "enabled": true
+    },
+    {
+      "id": "MAL014",
+      "name": "Malware: Dridex",
+      "description": "Détection de Dridex (banking trojan)",
+      "category": "malware",
+      "family": "dridex",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(dridex|dridex\\.exe|\\d{3}\\.tmp)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "trojan", "banking", "dridex"],
+      "enabled": true
+    },
+    {
+      "id": "MAL015",
+      "name": "Malware: Ursnif/Gozi",
+      "description": "Détection de Ursnif (Gozi)",
+      "category": "malware",
+      "family": "ursnif",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(ursnif|gozi|gozi\\.exe|ursnif\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "trojan", "banking", "ursnif"],
+      "enabled": true
+    },
+    {
+      "id": "MAL016",
+      "name": "Malware: IcedID",
+      "description": "Détection de IcedID (BokBot)",
+      "category": "malware",
+      "family": "icedid",
+      "score": 1.0,
+      "severity": 10,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(icedid|icedid\\.exe|bokbot|bokbot\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "trojan", "banking", "icedid"],
+      "enabled": true
+    },
+    {
+      "id": "MAL017",
+      "name": "Malware: BazarLoader",
+      "description": "Détection de BazarLoader",
+      "category": "malware",
+      "family": "bazarloader",
+      "score": 0.95,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(bazarloader|bazar|bazar\\.exe|backdoor\\.bazar)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "loader", "backdoor", "bazarloader"],
+      "enabled": true
+    },
+    {
+      "id": "MAL018",
+      "name": "Malware: SystemBC",
+      "description": "Détection de SystemBC (proxy malveillant)",
+      "category": "malware",
+      "family": "systembc",
+      "score": 0.9,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(systembc|socks5\\.exe|systembc\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "proxy", "c2", "systembc"],
+      "enabled": true
+    },
+    {
+      "id": "MAL019",
+      "name": "Malware: XMRig (CryptoMiner)",
+      "description": "Détection de XMRig (mineur de cryptomonnaie)",
+      "category": "malware",
+      "family": "cryptominer",
+      "score": 0.85,
+      "severity": 7,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(xmrig|xmrig\\.exe|miner|minerd|cgminer|bfgminer|cpuminer)",
+          "case_sensitive": false
+        },
+        {
+          "field": "command_line",
+          "op": "contains",
+          "value": "stratum+tcp"
+        }
+      ],
+      "condition_logic": "any",
+      "tags": ["malware", "cryptominer", "resource_abuse", "xmrig"],
+      "enabled": true
+    },
+    {
+      "id": "MAL020",
+      "name": "Malware: NetWire RAT",
+      "description": "Détection de NetWire RAT",
+      "category": "malware",
+      "family": "netwire",
+      "score": 0.9,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "process_name",
+          "op": "regex",
+          "value": "(netwire|NetWire\\.exe|client\\.exe)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["malware", "rat", "remote_access", "netwire"],
+      "enabled": true
+    },
+    {
+      "id": "PER001",
+      "name": "Persistance via Run Key",
+      "description": "Ajout dans les clés de registre Run",
+      "category": "persistence",
+      "family": "registry_run",
+      "score": 0.85,
+      "severity": 8,
+      "conditions": [
+        {
+          "field": "type",
+          "op": "eq",
+          "value": "RegistrySetValue"
+        },
+        {
+          "field": "details",
+          "op": "regex",
+          "value": "SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["persistence", "registry", "autorun"],
+      "enabled": true
+    },
+    {
+      "id": "EVA001",
+      "name": "Désactivation de Windows Defender",
+      "description": "Tentative de désactivation de Windows Defender",
+      "category": "defense_evasion",
+      "family": "disable_av",
+      "score": 0.95,
+      "severity": 9,
+      "conditions": [
+        {
+          "field": "command_line",
+          "op": "regex",
+          "value": "(Set-MpPreference -DisableRealtimeMonitoring|sc stop WinDefend|sc config WinDefend start= disabled)",
+          "case_sensitive": false
+        }
+      ],
+      "tags": ["defense_evasion", "disable_av", "powershell"],
+      "enabled": true
+    }
+  ]
+}

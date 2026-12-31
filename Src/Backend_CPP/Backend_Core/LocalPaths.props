@@ -1,0 +1,40 @@
+<!--
+  LocalPaths.props - build paths for Backend_Core, imported by Backend_Core.vcxproj.
+
+  Nothing here is specific to one PC:
+  - Source folders are relative to this file ($(MSBuildThisFileDirectory)).
+  - Third-party libraries (krabsetw, nlohmann-json, zlib) come from vcpkg in
+    manifest mode (see vcpkg.json). They are installed automatically into
+    .\vcpkg_installed on the first build.
+  - vcpkg is located in this order:
+      1. the VCPKG_ROOT environment variable (your own vcpkg clone)
+      2. the vcpkg bundled with Visual Studio (VC\vcpkg, VS 2022 17.6+)
+  - Override anything for your machine in LocalPaths.user.props next to this
+    file (ignored by git), e.g. <VcpkgRoot>D:\tools\vcpkg</VcpkgRoot>.
+-->
+<Project>
+  <Import Project="LocalPaths.user.props" Condition="Exists('$(MSBuildThisFileDirectory)LocalPaths.user.props')" />
+
+  <PropertyGroup>
+    <!-- Source folders, relative to the project -->
+    <MySharedPath>$(MSBuildThisFileDirectory)..\..\Shared</MySharedPath>
+    <MySensorsPath>$(MSBuildThisFileDirectory)Sensors</MySensorsPath>
+    <MyCorePath>$(MSBuildThisFileDirectory)Core</MyCorePath>
+    <MyThirdPartyPath>$(MSBuildThisFileDirectory)ThirdParty</MyThirdPartyPath>
+    <MyIntelligencePath>$(MSBuildThisFileDirectory)Intelligence</MyIntelligencePath>
+    <MyIpcPath>$(MSBuildThisFileDirectory)Ipc</MyIpcPath>
+
+    <!-- Runtime content (rules, scenarios, ML model) and the folder the UI
+         starts the backend from: Src\MySecurityAssistant_Global\<Platform>\<Configuration>\ -->
+    <MyRuntimeRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\MySecurityAssistant_Global'))\</MyRuntimeRoot>
+
+    <!-- vcpkg location (first match wins) -->
+    <VcpkgRoot Condition="'$(VcpkgRoot)' == '' and '$(VCPKG_ROOT)' != '' and Exists('$(VCPKG_ROOT)\scripts\buildsystems\msbuild\vcpkg.props')">$(VCPKG_ROOT)</VcpkgRoot>
+    <VcpkgRoot Condition="'$(VcpkgRoot)' == '' and '$(VsInstallRoot)' != '' and Exists('$(VsInstallRoot)\VC\vcpkg\scripts\buildsystems\msbuild\vcpkg.props')">$(VsInstallRoot)\VC\vcpkg</VcpkgRoot>
+
+    <!-- vcpkg manifest mode: dependencies are declared in vcpkg.json -->
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgTriplet Condition="'$(Platform)' == 'x64'">x64-windows</VcpkgTriplet>
+    <VcpkgTriplet Condition="'$(Platform)' == 'Win32'">x86-windows</VcpkgTriplet>
+  </PropertyGroup>
+</Project>
