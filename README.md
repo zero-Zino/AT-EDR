@@ -190,9 +190,9 @@ The design, the choices and the tests are explained in our bachelor's thesis:
 AT-EDR is a group project. Thank you to everyone who built it:
 
 - **Rekhis Zinedine** ([@zero-Zino](https://github.com/zero-Zino))
-- **Meftahi Yasmine**
-- **Radji Racha**
-- **Boukazia Naila**
+- **Meftahi Yasmine** ([@YAS1548](https://github.com/YAS1548))
+- **Radji Racha** ([@Racharadj](https://github.com/Racharadj))
+- **Boukazia Naila** ([@BkNaila](https://github.com/BkNaila))
 
 ## Licence
 
